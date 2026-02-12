@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Freelance Contact Form</title>
+    <link rel="stylesheet" href="style/styles.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <h1>Let us build your next project.</h1>
+        <p>
+          Share a few details and I will reply with timelines, next steps, and a tailored
+          proposal. <strong>Fields marked with * are required.</strong>
+        </p>
+      </header>
+      <div class="card" id="root"></div>
+    </div>
+
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script>
+      const { useState } = React;
+
+      const initialState = {
+        name: "",
+        email: "",
+        phone: "",
+        message: "",
+        availabilityDate: "",
+        availabilityTime: "",
+        services: [],
+      };
+
+      function ContactForm() {
+        const [values, setValues] = useState(initialState);
+        const [errors, setErrors] = useState({});
+        const [submitted, setSubmitted] = useState(false);
+
+        const handleChange = (event) => {
+          const { name, value } = event.target;
+          setValues((prev) => ({ ...prev, [name]: value }));
+          setErrors((prev) => ({ ...prev, [name]: "" }));
+        };
+
+        const handleRadioChange = (value) => {
+          setValues((prev) => ({ ...prev, availabilityTime: value }));
+          setErrors((prev) => ({ ...prev, availability: "" }));
+        };
+
+        const handleCheckboxChange = (service) => {
+          setValues((prev) => {
+            const services = prev.services.includes(service)
+              ? prev.services.filter(s => s !== service)
+              : [...prev.services, service];
+            return { ...prev, services };
+          });
+        };
+
+        const validate = () => {
+          const nextErrors = {};
+          if (!values.name.trim()) nextErrors.name = "Name is required. Please enter your full name.";
+          if (!values.email.trim()) {
+            nextErrors.email = "Email address is required. Please provide a valid email.";
+          } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
+            nextErrors.email = "Invalid email format. Please use the format: name@example.com";
+          }
+          if (!values.message.trim()) nextErrors.message = "Project details are required. Please describe your project.";
+          if (!values.availabilityDate) {
+            nextErrors.availability = "Availability date is required. Please select a date.";
+          } else if (!values.availabilityTime) {
+            nextErrors.availability = "Time of day is required. Please select morning, afternoon, or evening.";
+          }
+          return nextErrors;
+        };
+
+        const handleSubmit = (event) => {
+          event.preventDefault();
+          const nextErrors = validate();
+          setErrors(nextErrors);
+          if (Object.keys(nextErrors).length > 0) {
+            setSubmitted(false);
+            return;
+          }
+          setSubmitted(true);
+          setValues(initialState);
+        };
+
+        const hasErrors = Object.keys(errors).length > 0;
+        const errorList = Object.entries(errors).map(([field, message]) => ({
+          field,
+          message
+        }));
+
+        return (
+          React.createElement("form", { onSubmit: handleSubmit, noValidate: true },
+            React.createElement("div", {
+              className: "error-summary",
+              role: "alert",
+              "aria-live": "assertive",
+              "aria-atomic": "true",
+              "aria-hidden": hasErrors ? "false" : "true"
+            },
+              React.createElement("h2", {}, "Please correct the following errors:"),
+              React.createElement("ul", {},
+                errorList.map((error, index) =>
+                  React.createElement("li", { key: index }, error.message)
+                )
+              )
+            ),
+            React.createElement("div", { className: "row" },
+              React.createElement("div", { className: "field" },
+                React.createElement("label", { htmlFor: "name" }, 
+                  "Full name",
+                  React.createElement("span", { className: "required", "aria-label": "required" }, " *")
+                ),
+                React.createElement("input", {
+                  id: "name",
+                  name: "name",
+                  type: "text",
+                  value: values.name,
+                  onChange: handleChange,
+                  required: true,
+                  "aria-describedby": errors.name ? "name-error" : undefined,
+                  "aria-invalid": Boolean(errors.name),
+                  autoComplete: "name",
+                }),
+                React.createElement("div", {
+                  id: "name-error",
+                  className: "error",
+                  "aria-hidden": errors.name ? "false" : "true",
+                }, errors.name)
+              ),
+              React.createElement("div", { className: "field" },
+                React.createElement("label", { htmlFor: "email" }, 
+                  "Email address",
+                  React.createElement("span", { className: "required", "aria-label": "required" }, " *")
+                ),
+                React.createElement("input", {
+                  id: "email",
+                  name: "email",
+                  type: "email",
+                  value: values.email,
+                  onChange: handleChange,
+                  required: true,
+                  "aria-describedby": errors.email ? "email-error" : undefined,
+                  "aria-invalid": Boolean(errors.email),
+                  autoComplete: "email",
+                }),
+                React.createElement("div", {
+                  id: "email-error",
+                  className: "error",
+                  "aria-hidden": errors.email ? "false" : "true",
+                }, errors.email)
+              )
+            ),
+            React.createElement("div", { className: "row" },
+              React.createElement("div", { className: "field" },
+                React.createElement("label", { htmlFor: "phone" }, "Phone number (optional)"),
+                React.createElement("input", {
+                  id: "phone",
+                  name: "phone",
+                  type: "tel",
+                  value: values.phone,
+                  onChange: handleChange,
+                  autoComplete: "tel",
+                }),
+                React.createElement("div", { className: "hint" },
+                  "Include country code if outside the US."
+                )
+              ),
+              React.createElement("div", { className: "field" },
+                React.createElement("fieldset", { style: { border: "none", padding: 0, margin: 0 } },
+                  React.createElement("legend", { style: { padding: 0, marginBottom: "6px", fontWeight: 600 } },
+                    "Availability",
+                    React.createElement("span", { className: "required", "aria-label": "required" }, " *")
+                  ),
+                  React.createElement("div", { style: { marginBottom: "12px" } },
+                    React.createElement("label", { 
+                      htmlFor: "availabilityDate",
+                      style: { fontSize: "0.95rem", fontWeight: 500, display: "block", marginBottom: "6px" }
+                    }, "Select date"),
+                    React.createElement("input", {
+                      type: "date",
+                      id: "availabilityDate",
+                      name: "availabilityDate",
+                      value: values.availabilityDate,
+                      onChange: handleChange,
+                      required: true,
+                      min: new Date().toISOString().split('T')[0],
+                      "aria-describedby": errors.availability ? "availability-error" : undefined,
+                      "aria-invalid": Boolean(errors.availability)
+                    })
+                  ),
+                  React.createElement("div", {},
+                    React.createElement("label", { 
+                      style: { fontSize: "0.95rem", fontWeight: 500, display: "block", marginBottom: "6px" }
+                    }, "Time of day"),
+                    React.createElement("div", { 
+                      className: "radio-group",
+                      role: "group",
+                      "aria-describedby": errors.availability ? "availability-error" : undefined,
+                      "aria-invalid": Boolean(errors.availability)
+                    },
+                      React.createElement("div", { className: "radio-option" },
+                        React.createElement("input", {
+                          type: "radio",
+                          id: "morning",
+                          name: "availabilityTime",
+                          value: "morning",
+                          checked: values.availabilityTime === "morning",
+                          onChange: () => handleRadioChange("morning")
+                        }),
+                        React.createElement("label", { htmlFor: "morning" }, "Morning")
+                      ),
+                      React.createElement("div", { className: "radio-option" },
+                        React.createElement("input", {
+                          type: "radio",
+                          id: "afternoon",
+                          name: "availabilityTime",
+                          value: "afternoon",
+                          checked: values.availabilityTime === "afternoon",
+                          onChange: () => handleRadioChange("afternoon")
+                        }),
+                        React.createElement("label", { htmlFor: "afternoon" }, "Afternoon")
+                      ),
+                      React.createElement("div", { className: "radio-option" },
+                        React.createElement("input", {
+                          type: "radio",
+                          id: "evening",
+                          name: "availabilityTime",
+                          value: "evening",
+                          checked: values.availabilityTime === "evening",
+                          onChange: () => handleRadioChange("evening")
+                        }),
+                        React.createElement("label", { htmlFor: "evening" }, "Evening")
+                      )
+                    )
+                  ),
+                  React.createElement("div", {
+                    id: "availability-error",
+                    className: "error",
+                    "aria-hidden": errors.availability ? "false" : "true",
+                  }, errors.availability)
+                )
+              )
+            ),
+            React.createElement("div", { className: "field" },
+              React.createElement("fieldset", { style: { border: "none", padding: 0, margin: 0 } },
+                React.createElement("legend", { style: { padding: 0, marginBottom: "6px", fontWeight: 600 } },
+                  "Services needed"
+                ),
+                React.createElement("div", { className: "checkbox-group", role: "group" },
+                  React.createElement("div", { className: "checkbox-option" },
+                    React.createElement("input", {
+                      type: "checkbox",
+                      id: "audit",
+                      name: "services",
+                      value: "audit",
+                      checked: values.services.includes("audit"),
+                      onChange: () => handleCheckboxChange("audit")
+                    }),
+                    React.createElement("label", { htmlFor: "audit" }, "Audits")
+                  ),
+                  React.createElement("div", { className: "checkbox-option" },
+                    React.createElement("input", {
+                      type: "checkbox",
+                      id: "development",
+                      name: "services",
+                      value: "development",
+                      checked: values.services.includes("development"),
+                      onChange: () => handleCheckboxChange("development")
+                    }),
+                    React.createElement("label", { htmlFor: "development" }, "Development")
+                  ),
+                  React.createElement("div", { className: "checkbox-option" },
+                    React.createElement("input", {
+                      type: "checkbox",
+                      id: "policy",
+                      name: "services",
+                      value: "policy",
+                      checked: values.services.includes("policy"),
+                      onChange: () => handleCheckboxChange("policy")
+                    }),
+                    React.createElement("label", { htmlFor: "policy" }, "Policy")
+                  )
+                ),
+                React.createElement("div", { className: "hint" },
+                  "Select all that apply"
+                )
+              )
+            ),
+            React.createElement("div", { className: "field" },
+              React.createElement("label", { htmlFor: "message" }, 
+                "Project details",
+                React.createElement("span", { className: "required", "aria-label": "required" }, " *")
+              ),
+              React.createElement("textarea", {
+                id: "message",
+                name: "message",
+                value: values.message,
+                onChange: handleChange,
+                required: true,
+                "aria-describedby": errors.message ? "message-error" : undefined,
+                "aria-invalid": Boolean(errors.message),
+              }),
+              React.createElement("div", {
+                id: "message-error",
+                className: "error",
+                "aria-hidden": errors.message ? "false" : "true",
+              }, errors.message)
+            ),
+            React.createElement("div", { className: "actions" },
+              React.createElement("button", { type: "submit" }, "Send inquiry"),
+              React.createElement("span", {
+                className: "success",
+                role: "status",
+                "aria-live": "polite",
+              }, submitted ? "Thanks! I will follow up within 2 business days." : "")
+            )
+          )
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(React.createElement(ContactForm));
+    </script>
+  </body>
+</html>
